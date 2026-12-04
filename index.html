@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <!-- Эта строка критически важна для нормального отображения на телефоне -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Для тебя ❤️</title>
+    <style>
+        /* Сброс стандартных отступов */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            min-height: 100vh; /* На всю высоту экрана телефона */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px; /* Отступы от краев экрана на мобильных */
+        }
+
+        /* Карточка самой открытки */
+        .card {
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 24px;
+            padding: 32px 24px;
+            max-width: 400px; /* Оптимальная ширина для смартфона */
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .heart-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            display: inline-block;
+            animation: pulse 1.5s infinite;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+
+        p {
+            color: #555;
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+
+        /* Контейнер для кнопок */
+        .buttons {
+            display: flex;
+            flex-direction: column; /* На телефоне кнопки удобнее друг под другом */
+            gap: 12px;
+        }
+
+        button {
+            border: none;
+            border-radius: 14px;
+            padding: 14px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+            -webkit-tap-highlight-color: transparent; /* Убирает синюю рамку при нажатии на iOS/Android */
+        }
+
+        button:active {
+            transform: scale(0.97); /* Легкий эффект нажатия пальцем */
+        }
+
+        .btn-primary {
+            background-color: #ff4b6e;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 75, 110, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: #f0f0f5;
+            color: #333;
+        }
+
+        /* Скрытый блок с сюрпризом */
+        .secret-message {
+            display: none;
+            margin-top: 20px;
+            padding: 16px;
+            background: #fff0f3;
+            border-radius: 14px;
+            color: #d63353;
+            font-weight: 500;
+            animation: fadeIn 0.4s ease;
+        }
+
+        /* Анимации */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.12); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <div class="heart-icon">💌</div>
+        <h1>Привет, Лорик мой !</h1>
+        <p>это для тебя, чтобы кое-что напомнить.</p>
+        
+        <div class="buttons">
+            <button class="btn-primary" onclick="showSecret()">Нажмёшь ? ✨</button>
+            <button class="btn-secondary" id="hugBtn" onclick="sendHug()">Обнять виртуально 🤗</button>
+        </div>
+
+        <div class="secret-message" id="secretBox">
+            Я тебя очень сильно люблю и именно ты делаешь каждый мой день лучше! а еше Готова к нашему следующему свиданию? ❤️
+        </div>
+    </div>
+
+    <script>
+        // Логика первой кнопки: плавно открывает скрытое сообщение
+        function showSecret() {
+            const box = document.getElementById('secretBox');
+            box.style.display = 'block';
+        }
+
+        // Логика второй кнопки: меняет текст при нажатии
+        let hugs = 0;
+        function sendHug() {
+            hugs++;
+            const btn = document.getElementById('hugBtn');
+            btn.innerText = `Обнимашек отправлено: ${hugs} ❤️`;
+        }
+    </script>
+
+</body>
+</html>
