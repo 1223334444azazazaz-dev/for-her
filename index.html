@@ -2,63 +2,80 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <!-- Эта строка критически важна для нормального отображения на телефоне -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Для тебя ❤️</title>
     <style>
-        /* Сброс стандартных отступов */
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+
+            .wheel {
+    width: 84px;
+    height: 150px;
+    overflow-y: scroll;
+    scroll-snap-type: y proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    position: relative;
+    z-index: 1;
+}
+
+.wheel::-webkit-scrollbar {
+    display: none;
+}
+
+.wheel-padding {
+    height: 50px;
+}
+
+.wheel-item {
+    height: 50px;
+    line-height: 50px;
+    font-size: 22px;
+    font-weight: 600;
+    color: #333;
+    scroll-snap-align: center;
+    text-align: center;
+}
         }
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
-            min-height: 100vh; /* На всю высоту экрана телефона */
+            min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 20px; /* Отступы от краев экрана на мобильных */
+            padding: 20px;
         }
 
-        /* Карточка самой открытки */
         .card {
-            background: rgba(255, 255, 255, 0.92);
+            background: rgba(255, 255, 255, 0.95);
             border-radius: 24px;
-            padding: 32px 24px;
-            max-width: 400px; /* Оптимальная ширина для смартфона */
+            padding: 30px 22px;
+            max-width: 400px;
             width: 100%;
             text-align: center;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
-            backdrop-filter: blur(10px);
-        }
-
-        .heart-icon {
-            font-size: 48px;
-            margin-bottom: 16px;
-            display: inline-block;
-            animation: pulse 1.5s infinite;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
         }
 
         h1 {
-            color: #333;
+            color: #2b2b2b;
             font-size: 24px;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
 
         p {
             color: #555;
-            font-size: 16px;
+            font-size: 15.5px;
             line-height: 1.5;
-            margin-bottom: 24px;
+            margin-bottom: 18px;
         }
 
-        /* Контейнер для кнопок */
         .buttons {
             display: flex;
-            flex-direction: column; /* На телефоне кнопки удобнее друг под другом */
+            flex-direction: column;
             gap: 12px;
         }
 
@@ -70,16 +87,16 @@
             font-weight: 600;
             cursor: pointer;
             transition: transform 0.2s, background-color 0.2s;
-            -webkit-tap-highlight-color: transparent; /* Убирает синюю рамку при нажатии на iOS/Android */
+            -webkit-tap-highlight-color: transparent;
         }
 
         button:active {
-            transform: scale(0.97); /* Легкий эффект нажатия пальцем */
+            transform: scale(0.97);
         }
 
         .btn-primary {
             background-color: #ff4b6e;
-            color: white;
+            color: #fff;
             box-shadow: 0 4px 15px rgba(255, 75, 110, 0.3);
         }
 
@@ -88,60 +105,313 @@
             color: #333;
         }
 
-        /* Скрытый блок с сюрпризом */
-        .secret-message {
+        .hidden {
             display: none;
+        }
+
+        .step-box {
             margin-top: 20px;
-            padding: 16px;
-            background: #fff0f3;
-            border-radius: 14px;
+            padding-top: 20px;
+            border-top: 1px dashed #ffd1dc;
+            animation: fadeIn 0.35s ease;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #ffd1dc;
+            border-radius: 12px;
+            font-size: 16px;
+            text-align: center;
+            outline: none;
+            margin-bottom: 10px;
+        }
+
+        input:focus {
+            border-color: #ff4b6e;
+        }
+
+        .hint-error {
             color: #d63353;
-            font-weight: 500;
+            font-size: 14px;
+            min-height: 20px;
+            margin-bottom: 10px;
+        }
+
+        /* Крутилка времени в стиле будильника iPhone */
+        .wheel-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            height: 150px; /* 3 строки по 50px */
+            margin: 14px 0 16px;
+            background: #f9f8fa;
+            border-radius: 18px;
+            border: 1px solid #ece8ee;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* Подсветка выбранной центральной строки */
+        .wheel-highlight {
+            position: absolute;
+            left: 12px;
+            right: 12px;
+            top: 50px;
+            height: 50px;
+            background: rgba(255, 75, 110, 0.1);
+            border-top: 1px solid rgba(255, 75, 110, 0.28);
+            border-bottom: 1px solid rgba(255, 75, 110, 0.28);
+            border-radius: 10px;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Градиент сверху и снизу для объёма */
+        .wheel-container::before,
+        .wheel-container::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 45px;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .wheel-container::before {
+            top: 0;
+            background: linear-gradient(to bottom, rgba(249, 248, 250, 0.95), rgba(249, 248, 250, 0));
+        }
+
+        .wheel-container::after {
+            bottom: 0;
+            background: linear-gradient(to top, rgba(249, 248, 250, 0.95), rgba(249, 248, 250, 0));
+        }
+
+        .wheel {
+            width: 84px;
+            height: 150px;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            position: relative;
+            z-index: 1;
+        }
+
+        .wheel::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Пустые отступы сверху и снизу, чтобы первый и последний пункты вставали по центру */
+        .wheel-padding {
+            height: 50px;
+        }
+
+        .wheel-item {
+            height: 50px;
+            line-height: 50px;
+            font-size: 22px;
+            font-weight: 600;
+            color: #333;
+            scroll-snap-align: center;
+            text-align: center;
+        }
+
+        .colon {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ff4b6e;
+            z-index: 4;
+            padding-bottom: 3px;
+        }
+
+        .invite-box {
+            background: #fff0f3;
+            border-radius: 16px;
+            padding: 18px;
+            color: #b51f3d;
             animation: fadeIn 0.4s ease;
         }
 
-        /* Анимации */
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.12); }
-        }
-
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
+            from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
+
+
+
+            
         }
     </style>
 </head>
 <body>
 
     <div class="card">
-        <div class="heart-icon">💌</div>
-        <h1>Привет, Лорик мой !</h1>
-        <p>это для тебя, чтобы кое-что напомнить.</p>
-        
+        <div style="font-size: 46px; margin-bottom: 12px;">💌</div>
+        <h1>Привет, Лорик!
+        <p>я кое что для тебя подговтил любимая. Просто немного обнимашек и...</p>
+
         <div class="buttons">
-            <button class="btn-primary" onclick="showSecret()">Нажмёшь ? ✨</button>
+            <button class="btn-primary hidden" id="questionBtn" onclick="openRiddle1()">?</button>
             <button class="btn-secondary" id="hugBtn" onclick="sendHug()">Обнять виртуально 🤗</button>
         </div>
 
-        <div class="secret-message" id="secretBox">
-            Я тебя очень сильно люблю и именно ты делаешь каждый мой день лучше! а еше Готова к нашему следующему свиданию? ❤️
+        <!-- а вот вопрос какая дата начала отношений ? -->
+        <div class="step-box hidden" id="riddle1Box">
+            <p><strong>а вот загадка </strong> Какая дата начала наших отношений?</p>
+            <input type="text" id="dateInput" placeholder="Например: 06.03.2010 или 6 марта 2010">
+            <div class="hint-error" id="error1"></div>
+            <button class="btn-primary" style="width: 100%;" onclick="checkDate()">Дальше</button>
+        </div>
+
+        <!-- Загадка 2: Точное время через крутилку -->
+        <div class="step-box hidden" id="riddle2Box">
+            <p><strong>и еще одна загадка </strong> но теперь более сложная точное время часы и минуты.</p>
+
+            <div class="wheel-container">
+                <div class="wheel-highlight"></div>
+                <div class="wheel" id="hoursWheel"></div>
+                <div class="colon">:</div>
+                <div class="wheel" id="minutesWheel"></div>
+            </div>
+
+            <div class="hint-error" id="error2"></div>
+            <button class="btn-primary" style="width: 100%;" onclick="checkTime()">Проверить время</button>
+        </div>
+
+        <!-- Финал: Приглашение на свидание -->
+        <div class="step-box hidden" id="inviteBox">
+            <div class="invite-box">
+                <h2 style="font-size: 20px; margin-bottom: 8px;">Всё верно! умница! ❤️</h2>
+                <p style="margin-bottom: 0; color: #7a1428;">
+                    Ты прошла оба испытания! а вот И я ПРЕГЛАШАЮ ТЕБЯ НА СВИДАНИЕ в кое какое место, а куда узанешь уже на следующих выходных 😉 
+                </p>
+            </div>
         </div>
     </div>
 
     <script>
-        // Логика первой кнопки: плавно открывает скрытое сообщение
-        function showSecret() {
-            const box = document.getElementById('secretBox');
-            box.style.display = 'block';
+        // Допустимые варианты написания даты 27.06.2025
+        const VALID_DATES = new Set([
+            "27.06.2025",
+            "27.06.25",
+            "27/06/2025",
+            "27/06/25",
+            "27-06-2025",
+            "27.6.2025",
+            "27 июня 2025",
+            
+        ]);
+
+        // Загаданное точное время: 14 часов 34 минуты
+        const TARGET_HOUR = 14;
+        const TARGET_MINUTE = 34;
+        const ITEM_HEIGHT = 50;
+
+        // Появление кнопки '?' через 7 секунд
+        setTimeout(() => {
+            document.getElementById("questionBtn").classList.remove("hidden");
+        }, 7000);
+
+        function openRiddle1() {
+            document.getElementById("riddle1Box").classList.remove("hidden");
+            document.getElementById("questionBtn").disabled = true;
         }
 
-        // Логика второй кнопки: меняет текст при нажатии
+        function normalizeDate(str) {
+            return str.trim().toLowerCase().replace(/\s+/g, " ");
+        }
+
+        function checkDate() {
+            const raw = document.getElementById("dateInput").value;
+            const normalized = normalizeDate(raw);
+            const errorEl = document.getElementById("error1");
+
+            if (VALID_DATES.has(normalized)) {
+                errorEl.textContent = "";
+                document.getElementById("riddle1Box").classList.add("hidden");
+                document.getElementById("riddle2Box").classList.remove("hidden");
+                initWheels();
+            } else {
+                errorEl.textContent = "Хеехех а вот и не павильно! Попробуй ещё раз 😉";
+            }
+        }
+
+        // Заполнение барабанов часов (00..23) и минут (00..59)
+        function populateWheel(wheelEl, count, initialIndex) {
+            wheelEl.innerHTML = "";
+
+            const topPad = document.createElement("div");
+            topPad.className = "wheel-padding";
+            wheelEl.appendChild(topPad);
+
+            for (let i = 0; i < count; i++) {
+                const item = document.createElement("div");
+                item.className = "wheel-item";
+                item.textContent = String(i).padStart(1, "0");
+                wheelEl.appendChild(item);
+            }
+
+            const bottomPad = document.createElement("div");
+            bottomPad.className = "wheel-padding";
+            wheelEl.appendChild(bottomPad);
+
+            // Стартовая позиция на 12:00, чтобы сразу не стояло 14:34
+            requestAnimationFrame(() => {
+                wheelEl.scrollTop = initialIndex * ITEM_HEIGHT;
+            })
+
+            // Плавный сдвиг на 1 деление при прокрутке колёсиком мыши
+    wheelEl.addEventListener("wheel", (e) => {
+        if (Math.abs(e.deltaY) < 4) return;
+        e.preventDefault();
+
+        const direction = e.deltaY > 0 ? 1 : -1;
+        const currentIndex = Math.round(wheelEl.scrollTop / ITEM_HEIGHT);
+        const nextIndex = Math.max(0, Math.min(count - 1, currentIndex + direction));
+
+        wheelEl.scrollTo({
+            top: nextIndex * ITEM_HEIGHT,
+            behavior: "smooth"
+        });
+    }, { passive: false });
+}
+        
+
+        let wheelsInitialized = false;
+        function initWheels() {
+            if (wheelsInitialized) return;
+            populateWheel(document.getElementById("hoursWheel"), 24, 12);
+            populateWheel(document.getElementById("minutesWheel"), 60, 0);
+            wheelsInitialized = true;
+        }
+
+        function getSelectedValue(wheelEl, maxVal) {
+            const index = Math.round(wheelEl.scrollTop / ITEM_HEIGHT);
+            return Math.max(0, Math.min(maxVal, index));
+        }
+
+        function checkTime() {
+            const selectedHour = getSelectedValue(document.getElementById("hoursWheel"), 23);
+            const selectedMinute = getSelectedValue(document.getElementById("minutesWheel"), 59);
+            const errorEl = document.getElementById("error2");
+
+            if (selectedHour === TARGET_HOUR && selectedMinute === TARGET_MINUTE) {
+                errorEl.textContent = "";
+                document.getElementById("riddle2Box").classList.add("hidden");
+                document.getElementById("inviteBox").classList.remove("hidden");
+            } else {
+                errorEl.textContent = "Пока не то время! Крути дальше ✨";
+            }
+        }
+
         let hugs = 0;
         function sendHug() {
             hugs++;
-            const btn = document.getElementById('hugBtn');
-            btn.innerText = `Обнимашек отправлено: ${hugs} ❤️`;
+            document.getElementById("hugBtn").innerText = `Обнимашек отправлено: ${hugs} ❤️`;
         }
     </script>
 
